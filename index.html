@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#ffffff">
@@ -26,9 +26,12 @@ body[data-ph=work]{--ac:#ff3b30}
 body[data-ph=rest]{--ac:#007aff}
 body[data-ph=crest]{--ac:#34c759}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;touch-action:manipulation;-webkit-text-size-adjust:100%}
+body{margin:0;position:fixed;inset:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+input{-webkit-user-select:text;user-select:text}
 button{font:inherit;color:inherit;cursor:pointer}
+.main{height:100%;overflow-x:hidden;overflow-y:auto;overscroll-behavior:none;-webkit-overflow-scrolling:touch}
+body.locked .main{overflow:hidden}
 .app{max-width:560px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(28px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));display:grid;gap:32px}
 @media(min-width:860px){.app{padding-top:40px}}
 .gear{width:44px;height:44px;border-radius:50%;border:0;background:var(--fill);display:grid;place-items:center;flex:none}
@@ -39,7 +42,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .pick:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 .sheet{position:fixed;inset:0;z-index:50;display:none}
 .sheet.open{display:block}
-.scrim{position:absolute;inset:0;background:rgba(0,0,0,.35)}
+.scrim{position:absolute;inset:0;background:rgba(0,0,0,.35);touch-action:none}
 .sheet .set{position:absolute;left:0;right:0;bottom:0;max-height:88svh;overflow-y:auto;overscroll-behavior:contain;background:var(--bg);border-radius:20px 20px 0 0;padding:0 20px max(24px,env(safe-area-inset-bottom));box-shadow:0 -10px 40px rgba(0,0,0,.18);animation:up .25s ease-out}
 @media(min-width:860px){.sheet .set{left:auto;top:0;width:420px;max-height:none;border-radius:20px 0 0 20px;animation-name:side}}
 @keyframes up{from{transform:translateY(40px);opacity:0}}
@@ -62,8 +65,8 @@ h1{font-weight:700;font-size:32px;line-height:1.05;letter-spacing:-.02em;margin:
 .tchips{display:none}
 
 .clock{display:grid;justify-items:center;gap:10px;padding-top:16px}
-.ring{position:relative;width:min(74vw,37svh,390px);aspect-ratio:1;container-type:inline-size}
-.px{width:min(300px,80vw);height:auto;aspect-ratio:3/2;overflow:hidden;border-radius:14px}
+.ring{position:relative;width:min(72vw,34svh,380px);aspect-ratio:1;container-type:inline-size}
+.px{width:min(270px,68vw);height:auto;aspect-ratio:3/2;overflow:hidden;border-radius:14px}
 .ring svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
 .ring circle{fill:none;stroke-width:4}
 #arcs{display:none}
@@ -115,7 +118,7 @@ body.run .set .row button{opacity:.35;pointer-events:none}
 </style>
 </head>
 <body data-ph="idle">
-<main class="app">
+<div class="main"><main class="app">
   <section aria-label="Minuteur">
     <div class="top"><h1>Minuteur sport</h1><button class="gear" id="gear" aria-label="Réglages" aria-expanded="false" aria-controls="sheet"><svg viewBox="0 0 24 24"><path d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.3 7.3 0 0 0-1.7-1L14.9 3h-4l-.4 2.9a7.3 7.3 0 0 0-1.7 1l-2.5-1-2 3.5L6.4 11a7.5 7.5 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1c.5.4 1.1.7 1.7 1l.4 2.9h4l.4-2.9c.6-.3 1.2-.6 1.7-1l2.5 1 2-3.5zM12.9 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg></button></div>
     <div class="bar2"><select class="pick" id="preset" aria-label="Entraînement"></select><span class="tot" id="tot"></span></div>
@@ -138,7 +141,7 @@ body.run .set .row button{opacity:.35;pointer-events:none}
       </div>
     </div>
   </section>
-</main>
+</main></div>
 <div class="sheet" id="sheet">
   <div class="scrim" id="scrim"></div>
   <section class="set" role="dialog" aria-modal="true" aria-labelledby="stitle">
@@ -318,8 +321,10 @@ function renderHist(){
   const h=store.get('ms-hist',[]);
   $('hist').innerHTML=h.length?'<h3>Dernières séances</h3><ul>'+h.slice(0,6).map(x=>`<li><span>${esc(x.n)} · ${esc(x.d)}</span><span>${esc(fmt(x.t))}</span></li>`).join('')+'</ul>':'';
 }
-const openSheet=o=>{$('sheet').classList.toggle('open',o);$('gear').setAttribute('aria-expanded',o);if(o)$('sdone').focus();else $('gear').focus()};
+const openSheet=o=>{$('sheet').classList.toggle('open',o);document.body.classList.toggle('locked',o);$('gear').setAttribute('aria-expanded',o);if(o)$('sdone').focus();else $('gear').focus()};
 $('gear').onclick=()=>openSheet(true);
+['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
+document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
 $('sdone').onclick=()=>openSheet(false);
 $('scrim').onclick=()=>openSheet(false);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('sheet').classList.contains('open'))openSheet(false)});
